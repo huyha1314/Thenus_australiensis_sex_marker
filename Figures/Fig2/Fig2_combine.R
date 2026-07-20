@@ -122,7 +122,7 @@ p_key <- ggplot(key_df_fmt) + theme_void() +
 # ==============================================================================
 final_figure <- (wrap_elements(p_venn) / p_cog_bar / p_key) + 
   plot_layout(heights = c(1.5, 1.2, 1.2)) +
-  plot_annotation(tag_levels = 'a', tag_prefix = '(', tag_suffix = ')') & 
+  plot_annotation(tag_levels = list(c('C', 'D', 'E')), tag_prefix = '(', tag_suffix = ')') & 
   theme(plot.tag = element_text(size = 45, face = "bold"))
 
 ggsave(paste0(opt$out, ".png"), plot = final_figure, width = 26, height = 32, dpi = 300, bg = "white")
