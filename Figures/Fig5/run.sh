@@ -1,3 +1,3 @@
 #!/usr/bin/env bash
 set -e
-pixi run Rscript Fig5.R --input align.txt --output Fig5_Transposon_Degradation_CENPE
+pixi run --manifest-path ../../pixi.toml -e phylo Rscript Fig5.R --out Fig5_Population_Validation

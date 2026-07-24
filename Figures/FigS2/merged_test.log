@@ -4,12 +4,12 @@ Contributed by Lam-Tung Nguyen, Dominik Schrempf, Chris Bielow,
 Olga Chernomor, Michael Woodhams, Diep Thi Hoang, Heiko Schmidt
 
 Host:    dummycomputer (AVX2, FMA3, 13 GB RAM)
-Command: /home/huyha/Desktop/lob/Thenus_australiensis_sex_marker/.pixi/envs/phylo/bin/iqtree -s Figures/Fig3/merged_test.faa -m Blosum62 -B 1000 -nt AUTO -pre Figures/Fig3/merged_test
+Command: /home/huyha/Desktop/lob/Thenus_australiensis_sex_marker/.pixi/envs/phylo/bin/iqtree -s Figures/FigS2/merged_test.faa -m Blosum62 -B 1000 -nt AUTO -pre Figures/FigS2/merged_test
 Seed:    558994 (Using SPRNG - Scalable Parallel Random Number Generator)
 Time:    Thu Jul 16 13:31:31 2026
 Kernel:  AVX+FMA - auto-detect threads (8 CPU cores detected)
 
-Reading alignment file Figures/Fig3/merged_test.faa ... Fasta format detected
+Reading alignment file Figures/FigS2/merged_test.faa ... Fasta format detected
 Reading fasta file: done in 0.013598 secs using 38.54% CPU
 Alignment most likely contains protein sequences
 Constructing alignment: done in 0.014066 secs using 82.67% CPU

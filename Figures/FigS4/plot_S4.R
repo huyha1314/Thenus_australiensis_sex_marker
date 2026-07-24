@@ -4,7 +4,7 @@ library(dplyr)
 library(optparse)
 
 option_list = list(
-  make_option(c("-o", "--out"), type="character", default="Fig3S_Final", 
+  make_option(c("-o", "--out"), type="character", default="FigS4_Final", 
               help="Prefix for output files [default= %default]", metavar="character")
 )
 opt_parser = OptionParser(option_list=option_list)
@@ -42,6 +42,10 @@ p1 <- ggplot(data_scaff, aes(x = start)) +
         axis.text = element_text(size=12))
 
 ggsave(paste0(opt$out, ".pdf"), plot=p1, width=14, height=7, device=cairo_pdf)
-ggsave(paste0(opt$out, ".png"), plot=p1, width=14, height=7, dpi=300, bg="white")
+ggsave(paste0(opt$out, ".png"), plot=p1, width=14, height=7, dpi=1000, bg="white")
+
+# Also save standard FigS4.pdf and FigS4.png
+ggsave("FigS4.pdf", plot=p1, width=14, height=7, device=cairo_pdf)
+ggsave("FigS4.png", plot=p1, width=14, height=7, dpi=1000, bg="white")
 
 cat("Successfully created", paste0(opt$out, ".pdf"), "and", paste0(opt$out, ".png"), "\n")

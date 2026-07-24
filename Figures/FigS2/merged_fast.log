@@ -4,7 +4,7 @@ Contributed by Lam-Tung Nguyen, Dominik Schrempf, Chris Bielow,
 Olga Chernomor, Michael Woodhams, Diep Thi Hoang, Heiko Schmidt
 
 Host:    dummycomputer (AVX2, FMA3, 13 GB RAM)
-Command: /home/huyha/Desktop/lob/Thenus_australiensis_sex_marker/.pixi/envs/phylo/bin/iqtree -s ../archive/4phylo/phylogenicTree/4phylo/merged.aln -m Blosum62 -B 1000 -nt AUTO -pre Figures/Fig3/merged_fast
+Command: /home/huyha/Desktop/lob/Thenus_australiensis_sex_marker/.pixi/envs/phylo/bin/iqtree -s ../archive/4phylo/phylogenicTree/4phylo/merged.aln -m Blosum62 -B 1000 -nt AUTO -pre Figures/FigS2/merged_fast
 Seed:    337638 (Using SPRNG - Scalable Parallel Random Number Generator)
 Time:    Thu Jul 16 12:14:07 2026
 Kernel:  AVX+FMA - auto-detect threads (8 CPU cores detected)

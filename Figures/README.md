@@ -32,16 +32,16 @@ pixi install
 
 Each figure that has a reproducible R plotting script has been given its own directory. To reproduce a figure, simply navigate into its directory and execute the `run.sh` script. The `run.sh` script automatically wraps the R scripts in the `pixi run` command.
 
-### Example: Reproducing Figure 3
+### Example: Reproducing Figure S2
 ```bash
 # 1. Enter the specific figure's directory
-cd Fig3
+cd FigS2
 
 # 2. Execute the reproducible run script
 bash run.sh
 ```
 
-*This will execute the underlying R scripts and generate the output `Fig3_Final.pdf` and `Fig3_Final.png` directly inside the `Fig3` directory.*
+*This will execute the underlying R scripts and generate the output `FigS2_Final.pdf` and `FigS2_Final.png` directly inside the `FigS2` directory.*
 
 ### Running all figures
 If you want to generate all figures that have execution scripts at once, you can run the following command from this directory:
@@ -55,5 +55,5 @@ If you wish to modify aesthetics (colors, dimensions, themes), you can directly 
 
 For example, checking the arguments for a script:
 ```bash
-pixi run Rscript Fig3/Fig3.R --help
+pixi run Rscript FigS2/FigS2.R --help
 ```

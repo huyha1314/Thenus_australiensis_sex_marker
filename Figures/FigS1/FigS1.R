@@ -1,7 +1,7 @@
 #!/usr/bin/env Rscript
 
 # ==============================================================================
-# Fig1S.R: SSR Visualization Tool for MISA Outputs
+# FigS1.R: SSR Visualization Tool for MISA Outputs
 # ==============================================================================
 # Description: This script parses MISA output files to generate premium, 
 #              publication-quality genomics visualizations using ggplot2.
@@ -13,7 +13,6 @@ library(ggplot2)
 library(dplyr)
 library(tidyr)
 library(stringr)
-library(readr)
 library(scales)
 library(gridExtra)
 library(grid)
@@ -24,7 +23,7 @@ option_list <- list(
               help = "Path to MISA statistics file [default %default]", metavar = "character"),
   make_option(c("-m", "--misa"), type = "character", default = "8.submit_scaffolds.fsa.misa",
               help = "Path to raw MISA coordinate file [default %default]", metavar = "character"),
-  make_option(c("-o", "--out"), type = "character", default = "Fig1S_Final",
+  make_option(c("-o", "--out"), type = "character", default = "FigS1_Final",
               help = "Output prefix for generated figures [default %default]", metavar = "character")
 )
 
@@ -114,16 +113,7 @@ get_canonical_motif_class <- function(motif) {
 parse_misa_file <- function(filepath) {
   cat("Parsing raw MISA coordinate file:", filepath, "...\n")
   
-  data <- read_tsv(filepath, col_types = cols(
-    `ID` = col_character(),
-    `SSR nr.` = col_double(),
-    `SSR type` = col_character(),
-    `SSR` = col_character(),
-    `size` = col_double(),
-    `start` = col_double(),
-    `end` = col_double()
-  ))
-  
+  data <- read.delim(filepath, header = TRUE, sep = "\t", check.names = FALSE)
   colnames(data) <- c("scaffold", "ssr_num", "ssr_type", "ssr_string", "size", "start", "end")
   cat("  Loaded", nrow(data), "identified SSR records.\n")
   
@@ -215,7 +205,11 @@ ggsave(pdf_output,
 ggsave(png_output, 
        plot = p, 
        width = 8, height = 7, 
-       dpi = 300, 
+       dpi = 1000, 
        bg = "white")
+
+# Also save standard FigS1.pdf and FigS1.png
+ggsave("FigS1.pdf", plot = p, width = 8, height = 7, device = cairo_pdf)
+ggsave("FigS1.png", plot = p, width = 8, height = 7, dpi = 1000, bg = "white")
 
 cat(paste("Success: Figures saved as", pdf_output, "and", png_output, "\n"))
