@@ -66,8 +66,8 @@ generate_tmm_plot <- function(gene_name, summary_df) {
     scale_fill_manual(values = sex_colors) +
     scale_y_continuous(limits = c(0, 2.55), breaks = seq(0, 2.5, by = 0.5), expand = c(0, 0)) + 
     labs(title = paste0("Expression Profile:\n", gene_name),
-         subtitle = "Mean TMM ± Standard Error (38 RNA-seq libraries)",
-         y = "Mean TMM Expression",
+         subtitle = "Mean TMM-Normalized TPM ± SE (38 RNA-seq libraries)",
+         y = "Mean TMM-Normalized TPM",
          x = "Tissue",
          fill = "Sex") +
     publication_theme
@@ -168,7 +168,7 @@ final_combined_figure <- (top_row / bottom_row) +
   plot_layout(heights = c(3, 1), guides = "collect") +
   plot_annotation(
     tag_levels = 'A',
-    caption = "Note: n = 1 library for Female Stomach (ST) and Female Walking Leg (WL); all other tissue × sex groups n = 2–4."
+    caption = "Note: n = 1 library for Female Walking Leg (WL); all other tissue × sex groups n = 2–4."
   ) & 
   theme(
     legend.position = "top",
