@@ -1,164 +1,87 @@
-# Thenus australiensis Sex Marker Pipeline
+# *Thenus australiensis* Male Draft Genome (`10.polished`) & XX/XY Sex-Marker Pipeline
 
-> **Disclaimer:** This repository contains research scripts. It is intended **for reference only** and may not reproduce exactly when run out-of-the-box. During the original research, the author had to run multiple iterations, adjust parameters based on intermediate results, test databases, and fine-tune resources. Please treat these scripts as a methodological guide rather than a fully automated push-button pipeline.
+This repository archives the bioinformatics pipelines, figure-generation scripts, verified tables, and phylogenomic workflows supporting our study:
 
-This repository outlines the genomics pipeline used for the *Thenus australiensis* sex marker discovery, genome assembly, and phylogenetic analysis.
+> **Decontaminated Draft Male Genome of the Slipper Lobster (*Thenus australiensis*) Reveals a Homomorphic XX/XY Locus and Diagnostic Marker**  
+> *(NCBI BioProject: `PRJNA1394323` | Multi-tissue RNA-seq: `PRJNA772049` | Companion Mitogenome Repo: [Mitogenome_Thenus_austrilianesis](https://github.com/huyha1314/Mitogenome_Thenus_austrilianesis))*
 
-To improve readability and management, the original monolithic script instructions have been broken down into numbered bash scripts, a centralized configuration file, and are loosely managed via `pixi`.
-## Pipeline Workflow
+> **Reproducibility Note:** Scripts in `scripts/` and `Figures/` reflect the exact HPC/SLURM workflows executed in this study and are managed via `pixi`. Paths in `config.sh` should be adapted to your local environment before execution.
+
+---
+
+## 1. Curated Male Nuclear Genome Summary (`10.polished`, NCBI-Synced `SUB15983347`)
+
+Following `ABySS` v2.3.10 assembly of 40×-normalized pooled male WGS reads (`M1–M3`), RNA-guided scaffolding (`Rascaf` + `L_RNA_scaffolder`), `ntEdit` polishing, **`NCBI FCS-GX` v0.5.5** decontamination (`TaxID 762109`, `anml:crustaceans`), BUSCO-protected bacterial-scaffold polishing, and final NCBI GenBank production curation (`SUB15983347`):
+
+| Metric | Value (`10.polished`, NCBI-Synced) |
+|---|---|
+| **Total scaffolds** (`171,374 ≥ 1,000 bp` + 2 split fragments `≥ 726 bp`) | `171,376` |
+| **Total assembly length** | `661,147,598 bp` (`661.15 Mbp`) |
+| **Scaffold N50 / Max scaffold** | `5,290 bp` / `232,493 bp` |
+| **GC content / Gap (`N`) bases** | `39.54%` (`40.46%` ungapped) / `2.28%` |
+| **Genome BUSCO v6.1.0 (`arthropoda_odb12`, $n=1,667$)** | `C: 92.8% [S: 92.6%, D: 0.2%], F: 5.5%, M: 1.7%` |
+| **Protein BUSCO v6.1.0 (`arthropoda_odb12`, $n=1,667$)** | `C: 86.4% [S: 77.7%, D: 8.8%], F: 8.9%, M: 4.6%` |
+| **Protein-coding genes / mRNA isoforms** | `21,605` / `23,738` |
+| **Functionally annotated isoforms (any DB / 4-DB core)** | `18,768` (`79.1%`) / `9,171` (`38.6%`) |
+| **Residual bacterial NR top hits** | `133 / 23,738` (`0.56%`) |
+| **MISA SSR loci / individual motifs** | `618,941` / `793,028` (`3.71%` of genome) |
+| **Conserved ncRNAs** | `2,063` |
+| **Phylogenomics (`Figures/FigS2/run_figS2_v10.sh`)** | `300` strict RBH single-copy `arthropoda_odb12` orthologs across `40` crustacean species (`138,876` aa sites, `6.74%` gaps; `IQ-TREE3` `Q.INSECT+R6`, `1,000` SH-aLRT / `1,000` UFBoot; Achelata `100%/100%`) |
+
+---
+
+## 2. Validated Male-Specific PCR Assay (`SL-SM1` & `SL-PC`)
+
+Blind PCR validation across 24 wild-caught *T. australiensis* adults (`12` males, `12` females) achieved **100% phenotypic sex concordance**:
+
+| Primer | Target Contig & Coordinates | Amplicon | Sequence (`5' -> 3'`) | Role |
+|---|---|---:|---|---|
+| **`SL-SM1` F** | `k141_7345028` (`1,423–1,593 bp`, *Tc1* junction on `Scc_2453`) | `171 bp` | `ACTTTGGGTTCTATTGCTGCT` | Male-specific marker |
+| **`SL-SM1` R** | `k141_7345028` (`1,423–1,593 bp`) | `171 bp` | `AGTCAATGGAGCACTGGACA` | Male-specific marker |
+| **`SL-PC` F** | `k141_1672385` (`1,744–2,360 bp`) | `617 bp` | `TCAGTTTGTGGTCTTCAAGGGT` | Autosomal internal positive control |
+| **`SL-PC` R** | `k141_1672385` (`1,744–2,360 bp`) | `617 bp` | `TAACAGTTTGCCTCTGCCCT` | Autosomal internal positive control |
+
+---
+
+## 3. Pipeline Workflow
 
 ```mermaid
 flowchart LR
-    %% Define Styles
     classDef file fill:#fff,stroke:#333,stroke-width:2px,color:#000,stroke-dasharray:5 5
     classDef process fill:#bbf,stroke:#333,stroke-width:2px,color:#000
-    classDef final fill:#bfb,stroke:#333,stroke-width:2px,color:#000
 
-    %% Nodes: Inputs & Outputs (dashed white boxes to represent files)
-    R1([Raw FASTQ R1]):::file
-    R2([Raw FASTQ R2]):::file
-    CleanReads([Cleaned FASTQ]):::file
-    Kmers([K-mer Histogram]):::file
-    DraftAssembly([Draft Assembly FASTA]):::file
-    Scaffolded([Scaffolded Genome FASTA]):::file
-    Polished([Polished Genome FASTA]):::file
-    GFF([Annotation GFF3/Proteins]):::file
-    SexMarkers([Sex-specific Contigs]):::file
-    Tree([Phylogenetic Tree]):::file
-
-    %% Nodes: Processes (blue boxes)
-    QC[01. fastp QC]:::process
-    Survey[02. KMC & GenomeScope]:::process
-    Assemble[03. ABySS Assembly]:::process
-    Scaffold[03. RNA Scaffolding]:::process
-    Polish[03. Polishing & Masking]:::process
-    Predict[04. Gene Prediction BRAKER/PASA]:::process
-    Annotate[05. Functional Annotation]:::process
-    SMarker[07. Sex Marker Discovery]:::process
-    Phylo[09. Phylogenetic Analysis]:::process
-
-    %% Connections
-    R1 --> QC
-    R2 --> QC
-    QC -->|Clean Reads| CleanReads
-    
-    CleanReads --> Survey
-    Survey -->|Stats| Kmers
-    
-    CleanReads --> Assemble
-    Assemble -->|Contigs| DraftAssembly
-    
-    DraftAssembly --> Scaffold
-    Scaffold -->|Scaffolds| Scaffolded
-    
-    Scaffolded --> Polish
-    Polish -->|Final Genome| Polished
-    
-    Polished --> Predict
-    Predict -->|Gene Models| GFF
-    
-    GFF --> Annotate
-    GFF --> Phylo
-    Phylo -->|Trees| Tree
-    
-    CleanReads --> SMarker
-    SMarker -->|Markers| SexMarkers
+    R1([Raw WGS + DArT-seq + RNA-seq]):::file --> QC[01. fastp QC]:::process
+    QC --> Survey[02. KMC & GenomeScope v2]:::process
+    QC --> Assemble[03. ABySS + Rascaf/L_RNA_scaffolder + ntEdit]:::process
+    Assemble --> Decontam[04. NCBI FCS-GX v0.5.5 + Taxonomic Polish]:::process
+    Decontam --> Annotate[05. EVM/PASA + DIAMOND/InterPro/eggNOG + MISA]:::process
+    Annotate --> Phylo[06. 300-Ortholog RBH IQ-TREE3 Phylogenomics]:::process
+    QC --> SMarker[07. Reciprocal k-mer Subtraction + Scc_2453 Mapping]:::process
+    SMarker --> PCR([SL-SM1 171 bp / SL-PC 617 bp]):::file
 ```
 
-## 1. Tool Setup
+---
 
-We use **Pixi** to manage dependencies and ensure a reproducible environment across all steps.
+## 4. Repository Structure
 
-### Install Pixi
-If you do not have Pixi installed, run:
+- `scripts/` — Modular bash workflows (`01`–`12`) for QC, *k*-mer survey, assembly, annotation, and sex-marker discovery (`ssp2` framework; please cite [fengtong-bio/ssp2](https://github.com/fengtong-bio/ssp2)).
+- `Figures/` — Publication-ready figures (`Fig1`–`Fig5`, `FigS1`–`FigS5`) and plotting scripts, including synced `v10` panels (`Fig2_v10`, `Fig3_v10` with `SL-SM1`/`SL-PC`, `FigS1_v10_classes`, and the rebuilt 300-ortholog `FigS2_v10` + `run_figS2_v10.sh` + `crustacea_v10.treefile`).
+- `v10_curation/` — Final NCBI-synced `Main_Tables_IJMS_v10.xlsx`, `Supplementary_Tables_IJMS_v10.xlsx`, `NCBI_UPLOAD_CHECKLIST.md`, and `README_FIGSHARE.md`.
+- `pixi.toml` / `pixi.lock` / `config.sh` — Reproducible environment and configuration files.
+
+---
+
+## 5. Quick Start (Pixi)
+
 ```bash
 curl -fsSL https://pixi.sh/install.sh | bash
-```
-
-### Initialize the Environment
-In the root directory of this project (where `pixi.toml` is located), run:
-```bash
 pixi install
-```
-This command will automatically download and install all necessary tools (e.g., `fastp`, `kmc`, `abyss`, `samtools`, `bwa`, `megahit`, `busco`, etc.) into an isolated environment without affecting your host system.
-
-## 2. Database Installation Step
-
-Several steps in this pipeline require external databases. Ensure you download and set them up before running the corresponding scripts.
-
-### 2.1 EggNOG Mapper Database
-For functional annotation (Step 5.4), download the eggNOG database:
-```bash
-pixi run bash -c "download_eggnog_data.py --data_dir db/eggnog_db"
-```
-
-### 2.2 NCBI NR & Swiss-Prot Databases
-For Diamond BLAST steps (Step 5.1 & 5.2):
-```bash
-mkdir -p db/uniprot
-# Download and make Diamond databases
-# Example for Swiss-Prot:
-# wget https://ftp.uniprot.org/pub/databases/uniprot/current_release/knowledgebase/complete/uniprot_sprot.fasta.gz
-# diamond makedb --in uniprot_sprot.fasta.gz -d db/uniprot/uniprot_sprot
-```
-
-### 2.3 Rfam Database
-For non-coding RNA prediction (Step 6):
-```bash
-mkdir -p rna/db
-wget https://ftp.ebi.ac.uk/pub/databases/Rfam/CURRENT/Rfam.cm.gz -O rna/db/Rfam.cm.gz
-gunzip rna/db/Rfam.cm.gz
-cmpress rna/db/Rfam.cm
-```
-
-## 3. Configuration Management
-
-This pipeline utilizes a centralized configuration file: `config.sh`.
-Before running the scripts, modify `config.sh` to match your local paths and computational resources.
-
-### Example `config.sh`:
-```bash
-#!/bin/bash
-# Central configuration file for Thenus australiensis sex marker workflow
-
-# Directories
-export BASE_DIR="$PWD"
-export DATA_DIR="$BASE_DIR/data"
-export RESULT_DIR="$BASE_DIR/result"
-export LOG_DIR="$BASE_DIR/logs"
-
-# Ensure directories exist
-mkdir -p "$DATA_DIR" "$RESULT_DIR" "$LOG_DIR"
-
-# Compute resources
-export THREADS=16
-export MAX_MEMORY="80G"
-```
-
-All scripts in the `scripts/` directory will automatically `source config.sh` at runtime to obtain the correct paths and resource constraints.
-
-## 4. Running the Pipeline
-
-The pipeline is organized into modular numbered scripts located in the `scripts/` folder. You can run individual steps or the entire pipeline using `pixi`.
-
-### Running Individual Steps
-You can run specific tasks defined in `pixi.toml`. For example:
-```bash
 pixi run step_01_qc
-pixi run step_02_survey
 pixi run step_07_sex_marker
 ```
 
-To list all available tasks, you can check the `[tasks]` section in `pixi.toml`.
+## 6. Data Availability
 
-> **Citation Note:** The sex marker discovery step (`step_07_sex_marker`) utilizes the `ssp2/step2.pl` script. This script is cloned from the repository by fengtong-bio. If you reference this pipeline, please cite their work: [https://github.com/fengtong-bio/ssp2](https://github.com/fengtong-bio/ssp2).
-
-### Running the Complete Pipeline
-If you want to run the entire pipeline sequentially, you can execute the master run script:
-```bash
-./run_all.sh
-# or
-pixi run run_all
-```
-
-Logs and intermediate outputs will be placed in the respective directories defined within `config.sh`.
+- **Raw WGS & DArT-seq reads + Male Draft Genome (`10.polished`):** NCBI BioProject `PRJNA1394323` (`SUB15983347`).
+- **Multi-tissue RNA-seq (38 libraries):** NCBI BioProject `PRJNA772049`.
+- **Structural/Functional Annotations (GFF3, FAA, TSV) & MISA SSRs:** Synchronized Figshare dataset (see `v10_curation/README_FIGSHARE.md`).

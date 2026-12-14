@@ -95,9 +95,9 @@ heatmap_plot <- ggplot(combined_data, aes(x = POS, y = Sample, fill = Depth_Capp
   )
 
 # Export
-ggsave(paste0(opt$out, ".png"), plot = heatmap_plot, width = 14, height = 10, dpi = 1000, bg = "white")
-ggsave(paste0(opt$out, ".pdf"), plot = heatmap_plot, width = 14, height = 10, device = cairo_pdf, bg = "white")
+ggsave(paste0(opt$out, ".png"), plot = heatmap_plot, width = 14, height = 10, dpi = 600, bg = "white")
+ggsave(paste0(opt$out, ".pdf"), plot = heatmap_plot, width = 14, height = 10)
 
 # Also save standard FigS3.png and FigS3.pdf
-ggsave("FigS3.png", plot = heatmap_plot, width = 14, height = 10, dpi = 1000, bg = "white")
-ggsave("FigS3.pdf", plot = heatmap_plot, width = 14, height = 10, device = cairo_pdf, bg = "white")
+ggsave("FigS3.png", plot = heatmap_plot, width = 14, height = 10, dpi = 600, bg = "white")
+ggsave("FigS3.pdf", plot = heatmap_plot, width = 14, height = 10)

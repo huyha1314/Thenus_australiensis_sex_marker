@@ -178,18 +178,17 @@ cat("Saving plots...\n")
 # 1. Save as PDF
 ggsave(pdf_output, 
        plot = p, 
-       width = 12, height = 12, 
-       device = cairo_pdf)
+       width = 12, height = 12)
 
 # 2. Save as PNG (300 DPI with white background)
 ggsave(png_output, 
        plot = p, 
        width = 12, height = 12, 
-       dpi = 1000, 
+       dpi = 600, 
        bg = "white")
 
 # Also save standard FigS2.pdf and FigS2.png
-ggsave("FigS2.pdf", plot = p, width = 12, height = 12, device = cairo_pdf)
-ggsave("FigS2.png", plot = p, width = 12, height = 12, dpi = 1000, bg = "white")
+ggsave("FigS2.pdf", plot = p, width = 12, height = 12)
+ggsave("FigS2.png", plot = p, width = 12, height = 12, dpi = 600, bg = "white")
 
 cat(paste("Success: Figures saved as", pdf_output, "and", png_output, "\n"))

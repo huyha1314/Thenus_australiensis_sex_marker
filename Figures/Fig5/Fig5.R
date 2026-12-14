@@ -13,25 +13,16 @@ option_list <- list(
 opt_parser <- OptionParser(option_list=option_list)
 opt <- parse_args(opt_parser)
 
-read_img <- function(path) {
-    img <- readPNG(path)
-    rasterGrob(img, interpolate = TRUE)
-}
+# Read original composite image
+img_raw <- readPNG("Fig5_Population_Validation.png")
 
-# Read Fig5 gel/population validation image
-f5_img <- read_img("Fig5_Population_Validation.png")
-p5 <- ggplot() + annotation_custom(f5_img) + theme_void() + 
-      labs(tag = "A") + 
-      theme(plot.tag = element_text(family = "Arial", size = 12, face = "plain"))
+# Crop top 150 rows to remove outer top margin (outer A and B tags)
+img_cropped <- img_raw[150:dim(img_raw)[1], , ]
+f5_grob <- rasterGrob(img_cropped, interpolate = TRUE)
 
-png_out <- paste0(opt$out, ".png")
-pdf_out <- paste0(opt$out, ".pdf")
+p5 <- ggplot() + annotation_custom(f5_grob) + theme_void()
 
-ggsave(png_out, p5, width = 12, height = 5, dpi = 1000, bg = "white")
-ggsave(pdf_out, p5, width = 12, height = 5, device = cairo_pdf, bg = "white")
+ggsave("Fig5.png", p5, width = 16, height = 7, dpi = 600, bg = "white")
+ggsave("Fig5.pdf", p5, width = 16, height = 7, device = cairo_pdf)
 
-# Also save standard Fig5.png and Fig5.pdf
-ggsave("Fig5.png", p5, width = 12, height = 5, dpi = 1000, bg = "white")
-ggsave("Fig5.pdf", p5, width = 12, height = 5, device = cairo_pdf, bg = "white")
-
-cat("Successfully generated Figure 5 outputs:", png_out, "and", pdf_out, "\n")
+cat("Successfully generated Figure 5 outputs: Fig5.png and Fig5.pdf\n")

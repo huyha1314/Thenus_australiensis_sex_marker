@@ -150,7 +150,7 @@ p_zoom <- ggplot(plot_data, aes(x = POS)) +
        x = "Position on Contig k141_7345028 (bp)", y = "Smoothed Read Depth", color = NULL) +
   
   theme_classic() +
-  theme(plot.tag = element_text(family = "Arial", size = 12, face = "plain"),
+  theme(plot.tag = element_text(family = "Arial", size = 32, face = "plain"),
         strip.background = element_rect(fill = "grey95", color = "black"),
         strip.text = element_text(size = 19, face = "bold"),
         plot.title = element_text(size = 22, face = "bold"),
@@ -167,7 +167,7 @@ p_zoom <- ggplot(plot_data, aes(x = POS)) +
 # ==============================================================================
 
 combined_masterpiece <- p_arch / p_zoom + plot_layout(heights = c(1, 1.3)) &
-  theme(plot.tag = element_text(family = "Arial", size = 12, face = "plain"))
+  theme(plot.tag = element_text(family = "Arial", size = 32, face = "plain"))
 
 # --- EXPORT SECTION ---
 pdf_output <- paste0(output_prefix, ".pdf")

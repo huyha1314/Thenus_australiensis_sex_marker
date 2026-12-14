@@ -1,0 +1,10 @@
+.pixi/
+logs/
+*.log
+Rplots.pdf
+*.bak
+*.misa
+__pycache__/
+.DS_Store
+implementation_plan.md
+Figures/MLST/

@@ -14,7 +14,6 @@ library(dplyr)
 library(tidyr)
 library(stringr)
 library(scales)
-library(gridExtra)
 library(grid)
 
 # Define command-line arguments using optparse
@@ -198,18 +197,17 @@ png_output <- paste0(out_prefix, "_classes.png")
 # Save as vector PDF
 ggsave(pdf_output, 
        plot = p, 
-       width = 8, height = 7, 
-       device = cairo_pdf)
+       width = 8, height = 7)
 
 # Save as high-resolution PNG
 ggsave(png_output, 
        plot = p, 
        width = 8, height = 7, 
-       dpi = 1000, 
+       dpi = 600, 
        bg = "white")
 
 # Also save standard FigS1.pdf and FigS1.png
-ggsave("FigS1.pdf", plot = p, width = 8, height = 7, device = cairo_pdf)
-ggsave("FigS1.png", plot = p, width = 8, height = 7, dpi = 1000, bg = "white")
+ggsave("FigS1.pdf", plot = p, width = 8, height = 7)
+ggsave("FigS1.png", plot = p, width = 8, height = 7, dpi = 600, bg = "white")
 
 cat(paste("Success: Figures saved as", pdf_output, "and", png_output, "\n"))

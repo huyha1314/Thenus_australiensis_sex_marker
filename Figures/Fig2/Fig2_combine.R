@@ -48,16 +48,16 @@ p_venn <- grid.grabExpr({
     fill = cb_palette, 
     alpha = 0.2,           
     col = "black", lwd = 2,
-    cex = 2.6, fontface = "bold", fontfamily = "sans",
-    cat.cex = 3.0, cat.fontface = "bold", cat.fontfamily = "sans",
+    cex = 1.75, fontface = "bold", fontfamily = "sans",
+    cat.cex = 2.2, cat.fontface = "bold", cat.fontfamily = "sans",
     
     # THE FIX: Properly mapping the angles to the corresponding ellipses
     # Order: Bottom-Left (-135), Bottom-Right (135), Top-Left (-45), Top-Right (45)
     cat.pos = c(-135, 135, -45, 45), 
     
     # Brought the distances in slightly so they stay neatly inside the bounding box
-    cat.dist = c(0.22, 0.22, 0.22, 0.22),
-    margin = 0.25
+    cat.dist = c(0.20, 0.20, 0.16, 0.16),
+    margin = 0.12
   ))
 })
 
@@ -68,7 +68,7 @@ cog_raw <- data %>% filter(COG_category != "-" & COG_category != "") %>% pull(CO
 cog_counts <- data.frame(Category = unlist(strsplit(cog_raw, ""))) %>%
   group_by(Category) %>% summarise(Count = n(), .groups = 'drop')
 
-cog_key <- read.delim("https://ftp.ncbi.nih.gov/pub/COG/COG2024/data/cog-24.fun.tab", 
+cog_key <- read.delim("/mnt/12T/lobster_project/ncbi_decontam/out/cog-24.fun.tab", 
                       header = FALSE, sep = "\t", comment.char = "#")
 colnames(cog_key) <- c("Category", "FunctionalGroup", "ColorHex", "Description")
 
@@ -82,48 +82,51 @@ plot_data <- merge(cog_counts, cog_key, by ='Category') %>%
   )) %>%
   arrange(Group, Count) %>%
   mutate(Category = factor(Category, levels = Category),
-         key_df = str_wrap(paste0("[", Category, "] ", Description), width = 28))
+         key_df = str_wrap(paste0("[", Category, "] ", Description), width = 38))
 
 p_cog_bar <- ggplot(plot_data, aes(x = Category, y = Count, fill = Group)) +
-  geom_bar(stat = "identity", color = "black", linewidth = 0.8) +
-  geom_text(aes(label = Count), vjust = -0.5, size = 9, fontface="bold") +
+  geom_bar(stat = "identity", color = "black", linewidth = 0.6) +
+  geom_text(aes(label = Count), vjust = -0.4, size = 4.8, fontface="bold") +
   scale_fill_brewer(palette = "Set2") +
+  scale_y_continuous(expand = expansion(mult = c(0, 0.15))) +
   theme_classic() +
-  theme(plot.title = element_text(face = "bold", size = 42),
-        axis.title = element_text(size = 34, face = "bold"),
-        axis.text = element_text(size = 29, color = "black"),
+  theme(plot.title = element_text(face = "bold", size = 18),
+        axis.title = element_text(size = 16, face = "bold"),
+        axis.text = element_text(size = 14, color = "black"),
         legend.position = "top", 
-        legend.text = element_text(size = 26),
-        legend.title = element_text(size = 29, face = "bold"))
+        legend.text = element_text(size = 13),
+        legend.title = element_text(size = 14, face = "bold"),
+        legend.box.margin = margin(b = -5, t = 0),
+        plot.margin = margin(t = 10, r = 10, b = 10, l = 25))
 
 # ==============================================================================
-# 3. GENERATE PANEL C: 4-COLUMN LEGEND
+# 3. GENERATE PANEL C: 3-COLUMN LEGEND (NO OVERLAP)
 # ==============================================================================
 key_data <- plot_data %>% arrange(Group, Category) %>% pull(key_df)
 
-num_cols <- 4
+num_cols <- 3
 num_rows <- ceiling(length(key_data) / num_cols)
 key_data_padded <- c(key_data, rep("", (num_rows * num_cols) - length(key_data)))
 
 col_matrix <- matrix(key_data_padded, nrow = num_rows, ncol = num_cols, byrow = FALSE)
 key_df_fmt <- as.data.frame(col_matrix)
 
-y_coords <- seq(1, by = 4.5, length.out = num_rows)
+y_coords <- seq(1, by = 4.8, length.out = num_rows)
 
 p_key <- ggplot(key_df_fmt) + theme_void() +
-  geom_text(aes(x = 0.00, y = y_coords, label = V1), hjust = 0, vjust = 1, size = 8.5, lineheight = 0.85) +
-  geom_text(aes(x = 0.25, y = y_coords, label = V2), hjust = 0, vjust = 1, size = 8.5, lineheight = 0.85) +
-  geom_text(aes(x = 0.50, y = y_coords, label = V3), hjust = 0, vjust = 1, size = 8.5, lineheight = 0.85) +
-  geom_text(aes(x = 0.75, y = y_coords, label = V4), hjust = 0, vjust = 1, size = 8.5, lineheight = 0.85) +
-  scale_y_reverse(limits = c(max(y_coords) + 5, 0)) + xlim(0, 1)
+  geom_text(aes(x = 0.00, y = y_coords, label = V1), hjust = 0, vjust = 1, size = 4.5, lineheight = 0.95, fontface = "plain") +
+  geom_text(aes(x = 0.36, y = y_coords, label = V2), hjust = 0, vjust = 1, size = 4.5, lineheight = 0.95, fontface = "plain") +
+  geom_text(aes(x = 0.71, y = y_coords, label = V3), hjust = 0, vjust = 1, size = 4.5, lineheight = 0.95, fontface = "plain") +
+  scale_y_reverse(limits = c(max(y_coords) + 5, 0)) + xlim(0, 1.05)
 
 # ==============================================================================
 # 4. COMBINE AND SAVE
 # ==============================================================================
-final_figure <- (wrap_elements(p_venn) / p_cog_bar / p_key) + 
-  plot_layout(heights = c(1.5, 1.2, 1.2)) +
+p_venn_box <- (plot_spacer() | wrap_elements(p_venn) | plot_spacer()) + plot_layout(widths = c(0.14, 0.72, 0.14))
+final_figure <- (p_venn_box / p_cog_bar / p_key) + 
+  plot_layout(heights = c(1.65, 1.15, 1.05)) +
   plot_annotation(tag_levels = list(c('C', 'D', 'E'))) & 
-  theme(plot.tag = element_text(family = "Arial", size = 12, face = "plain"))
+  theme(plot.tag = element_text(family = "Arial", size = 32, face = "plain"))
 
-ggsave(paste0(opt$out, ".png"), plot = final_figure, width = 16, height = 20, dpi = 600, bg = "white")
-ggsave(paste0(opt$out, ".pdf"), plot = final_figure, width = 16, height = 20, device = cairo_pdf)
+ggsave(paste0(opt$out, ".png"), plot = final_figure, width = 14, height = 17.5, dpi = 600, bg = "white")
+ggsave(paste0(opt$out, ".pdf"), plot = final_figure, width = 14, height = 17.5, device = cairo_pdf)

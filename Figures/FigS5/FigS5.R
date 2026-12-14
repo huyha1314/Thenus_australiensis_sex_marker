@@ -179,15 +179,15 @@ base_name <- tools::file_path_sans_ext(opt$output)
 # Save as PNG
 png_file <- paste0(base_name, ".png")
 cat(" -> Saving PNG to:", png_file, "\n")
-ggsave(png_file, plot = p, width = 12, height = 6, dpi = 1000, bg = "white")
+ggsave(png_file, plot = p, width = 12, height = 6, dpi = 600, bg = "white")
 
 # Save as PDF (PDFs are vector graphics, so DPI is not needed)
 pdf_file <- paste0(base_name, ".pdf")
 cat(" -> Saving PDF to:", pdf_file, "\n")
-ggsave(pdf_file, plot = p, width = 12, height = 6, device = cairo_pdf, bg = "white")
+ggsave(pdf_file, plot = p, width = 12, height = 6)
 
 # Also save standard FigS5.png and FigS5.pdf
-ggsave("FigS5.png", plot = p, width = 12, height = 6, dpi = 1000, bg = "white")
-ggsave("FigS5.pdf", plot = p, width = 12, height = 6, device = cairo_pdf, bg = "white")
+ggsave("FigS5.png", plot = p, width = 12, height = 6, dpi = 600, bg = "white")
+ggsave("FigS5.pdf", plot = p, width = 12, height = 6)
 
 cat("Done! Both formats generated successfully.\n")

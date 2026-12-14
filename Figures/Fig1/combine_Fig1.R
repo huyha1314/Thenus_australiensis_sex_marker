@@ -27,17 +27,17 @@ p_b <- ggplot() + annotation_custom(f1b) + theme_void()
 # Combine vertically (A on top, B on bottom)
 final_fig <- (p_a / p_b) + 
     plot_annotation(tag_levels = 'A') & 
-    theme(plot.tag = element_text(family = "Arial", size = 12, face = "plain"))
+    theme(plot.tag = element_text(family = "Arial", size = 32, face = "plain"))
 
 # Save to PDF and PNG with a taller aspect ratio
 png_out <- paste0(opt$out, ".png")
 pdf_out <- paste0(opt$out, ".pdf")
 
 ggsave(png_out, final_fig, width = 10, height = 14, dpi = 1000, bg = "white")
-ggsave(pdf_out, final_fig, width = 10, height = 14, device = cairo_pdf, bg = "white")
+ggsave(pdf_out, final_fig, width = 10, height = 14, device = cairo_pdf)
 
 # Also save standard Fig1.pdf and Fig1.png
 ggsave("Fig1.png", final_fig, width = 10, height = 14, dpi = 1000, bg = "white")
-ggsave("Fig1.pdf", final_fig, width = 10, height = 14, device = cairo_pdf, bg = "white")
+ggsave("Fig1.pdf", final_fig, width = 10, height = 14, device = cairo_pdf)
 
 cat("Successfully combined Panel A and Panel B into", png_out, "and", pdf_out, "\n")

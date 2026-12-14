@@ -41,11 +41,11 @@ p1 <- ggplot(data_scaff, aes(x = start)) +
         axis.title = element_text(size=14, face="bold"),
         axis.text = element_text(size=12))
 
-ggsave(paste0(opt$out, ".pdf"), plot=p1, width=14, height=7, device=cairo_pdf)
-ggsave(paste0(opt$out, ".png"), plot=p1, width=14, height=7, dpi=1000, bg="white")
+ggsave(paste0(opt$out, ".pdf"), plot=p1, width=14, height=7)
+ggsave(paste0(opt$out, ".png"), plot=p1, width=14, height=7, dpi=600, bg="white")
 
 # Also save standard FigS4.pdf and FigS4.png
-ggsave("FigS4.pdf", plot=p1, width=14, height=7, device=cairo_pdf)
-ggsave("FigS4.png", plot=p1, width=14, height=7, dpi=1000, bg="white")
+ggsave("FigS4.pdf", plot=p1, width=14, height=7)
+ggsave("FigS4.png", plot=p1, width=14, height=7, dpi=600, bg="white")
 
 cat("Successfully created", paste0(opt$out, ".pdf"), "and", paste0(opt$out, ".png"), "\n")
