@@ -1,0 +1,33 @@
+# Supplementary Note S1: Technical Verification Audits and Locus-Level Details
+
+**Manuscript:** *Draft Male Nuclear Genome of the Slipper Lobster (Thenus australiensis) Identifies a Male-Specific Locus Consistent with Homomorphic XX/XY Sex Determination and a Diagnostic PCR Marker*
+
+---
+
+## S1.1. Exact Four-Stage Genome Decontamination Accounting (`Table S15`)
+Starting from the raw `ABySS` + `Rascaf` + `L_RNA_scaffolder` + 3-round `ntEdit` male draft assembly (**959,243 sequences**, **1,036.55 Mbp**), foreign-sequence curation proceeded across four audited stages with zero unaccounted scaffold or base-pair gaps (**Table S15**):
+1. **Stage 1 (`NCBI FCS-GX v0.5.5` + `<1,000 bp` filter):** Removed **781,912 sequences (343.94 Mbp)**—comprising `150,589` `EXCLUDE`, `20,655` `REVIEW`, `4` `TRIM` intervals, and `<1 kb` fragments—leaving **177,331 scaffolds (692.61 Mbp)**.
+2. **Stage 2 (Organellar & gap-quality filter):** Removed **3,696 scaffolds (26.16 Mbp)**—comprising `166` free mitochondrial contigs (`E ≤ 10⁻²⁰`, ≥95% ID over ≥80% scaffold length), scaffolds exceeding 50% `N` content, and fragments falling `<1,000 bp` after terminal-`N` trimming—leaving **173,635 scaffolds (666.45 Mbp)**.
+3. **Stage 3 (BUSCO-protected protein-level bacterial polish):** Removed **2,215 scaffolds (5.04 Mbp)** whose predicted proteins matched exclusively bacterial taxa in NCBI NR/eggNOG while protecting every `arthropoda_odb12` BUSCO scaffold and candidate sex-linked scaffold (`Scc_2453`, `Scc_1163`), leaving **171,420 scaffolds (661.41 Mbp)**.
+4. **Stage 4 (NCBI GenBank WGS production screen, `SUB15983347`):** Excluded `42` residual foreign scaffolds (`0.255 Mbp`, including Deltaproteobacteria scaffold `Scc_3542049`), trimmed `4` terminal adaptor/vector spans (`240 bp`), split `1` internal adaptor on `Scc_3501544` (`+1` scaffold, with terminal-`N` trimming), and dropped `3` exact/reverse-complement duplicate scaffolds (`0.008 Mbp`), yielding the final curated nuclear assembly **`10.polished`: 171,376 scaffolds (171,374 ≥1,000 bp + 2 split fragments ≥726 bp), 661,147,598 bp (661.15 Mbp), N50 = 5,290 bp, max = 232,493 bp, GC = 39.54% (40.46% ungapped), 2.28% internal `N`s (15,102,295 bp)**.
+
+De novo repeat masking (`RepeatModeler` v2.0.1 + `RepeatMasker` v4.1.2 + Repbase) masked **29.38%** (`425.12 Mbp` of `1,447.19 Mbp`) of the pre-decontamination scaffolded draft prior to gene prediction, serving as a short-read lower-bound estimate.
+
+---
+
+## S1.2. Mapping of All Six Male-Specific Contigs, Canonical Sex-Gene Screen, and `Scc_2453` Quantitative Audits
+1. **Complete genomic anchoring of the six validated male-specific contigs (`BLASTn` against `10.polished`):**
+   - `k141_7345028` (`4,044 bp`) → **`Scc_2453`** (`122,615 bp`) across two adjacent HSPs separated by a `311 bp` local assembly repeat gap: `57,068–58,501 bp` (`1,434 bp`, `99.79%` ID) and **Region A (*Tc1*-like transposon)** `58,813–61,548 bp` (`2,737 bp`, `99.53%` ID).
+   - `k141_6893598` (`1,748 bp`) → **`Scc_2453` Region B (*LINE/Jerky*)** `104,720–106,467 bp` (`100.0%` ID).
+   - `k141_3798641` (`980 bp`) → intergenic `Scc_550909` (`1,038–2,017 bp`, `100.0%` ID).
+   - `k141_8531457` (`5,676 bp`) → intergenic `Scc_846783` (`1,160–6,122 bp`, `99.56%` ID over `4,964 bp`).
+   - `k141_9793092` (`898 bp`) → `Scc_969865` (`1–613 bp`, `99.18%` ID; overlapping a *POMT2*-like locus `evm.TU.scaffold_969865.1`).
+   - `k141_2660746` (`546 bp`) → `Scc_812142` (`4,432–4,979 bp`, `97.45%` ID; overlapping an uncharacterized BTB/HTH *lola*-like locus `evm.TU.scaffold_812142.1`).
+2. **Whole-scaffold `Scc_2453` Mann–Whitney U and log₂(M/F) audit (`Figure S4`):** Across the `114` non-insertion 1-kb backbone windows of `Scc_2453`, normalized WGS depth showed median male `1.389` vs. female `1.301` (median `log₂(M/F) = +0.131`, IQR `0.084–0.220`, **`0 / 114` windows reaching two-sided Mann–Whitney U *p* < 0.05**), and DArT-seq showed median backbone `log₂(M/F) = 0.000`. At **Region A** (`58–59 kb`), DArT-seq showed extreme male exclusivity (male `0.966–1.110` vs. female `0.000`, `log₂(M/F) = +19.88` to `+20.08`, *p* < 10⁻⁴) while `MAPQ ≥ 30` WGS depth dropped >11-fold (`0.099–0.122` vs. backbone `1.389`). At **Region B** (`104 kb`), DArT-seq showed male `0.163` vs. female `0.000` (`log₂(M/F) = +17.32`, *p* < 10⁻⁴) alongside reduced `MAPQ ≥ 30` WGS depth (`0.454`).
+3. **Canonical crustacean sex-determination gene screen (`10.polished`, `23,738` isoforms):** Conserved orthologs of *Dmrt2* (`Scc_845704`), *DMTA2* (`Scc_747194`), *dsx-c73A* (`Scc_1075341`, `Scc_393028`), *Fem-1A/B/C* (`Scc_418241`, `Scc_2145`, `Scc_450827`), *Tra-2α/β* (`Scc_366722`, `Scc_646329`), *Sex-lethal* (`Scc_83`), and *Fruitless* (`Scc_1963372`) were recovered on autosomal/non-male-exclusive scaffolds. Zero canonical sex genes—and no *iDMY* or *IAG* ortholog—mapped to `Scc_2453` or any of the six male-specific contigs.
+4. **Spliced exon geometry and *CENP-E* coding divergence (`Figure S5`):** `minimap2` spliced alignment placed `NonamEVm002966t3` (`2,374 nt`) on the **`+` strand** of `Scc_2453` spanning `4,841–85,939 bp` (`14` exons; `13` coding exons): exon 10 (`59,732–59,935 bp`) overlaps Region A (*Tc1*, `58,813–61,548 bp`), exons 11–14 continue to `85,939 bp`, and transcription terminates ~18.8 kb upstream of Region B (*LINE/Jerky*, `104,720–106,467 bp`). Across `651` ungapped aligned codons (`1,953 bp`) between ancestral `NonamEVm000093t1` (`Scc_1163`) and neo-Y `NonamEVm002966t3` (`60.26%` nucleotide ID over `24.67%` query coverage), Nei–Gojobori substitution analysis yielded `pS = 0.698` (`JC dS = 1.997`) and `pN = 0.539` (`JC dN = 0.952`), corresponding to `pN/pS = 0.773` and **`JC Ka/Ks = 0.477`** (first 350 motor-core codons: `JC Ka/Ks = 0.470`, `29.4%` amino-acid ID). Individual testis TMM-normalized TPMs for `NonamEVm002966t3` were `2.53`, `1.86`, and `1.59` (`mean 2.00 ± 0.28`), with `0.00` across all 19 female libraries and all male somatic libraries except one trace brain replicate (`0.014`).
+
+---
+
+## S1.3. *In Silico* Genome-Wide Specificity of `SL-SM1` Primers
+`BLASTn` (`-task blastn-short`) against the complete 661.15 Mbp `10.polished` assembly confirmed that forward primer `SL-SM1 F` (`21 nt`, anchored inside the 115 bp male-exclusive window) possesses **exactly one perfect binding site genome-wide (`21 / 21 bp`, 0 mismatches)** at `Scc_2453: 58,995–59,015 bp`, pairing uniquely with reverse primer `SL-SM1 R` (`Scc_2453: 59,165–59,146 bp`, `20 / 20 bp`, 0 mismatches) to generate the single **171 bp** amplicon. Eleven dispersed 1-mismatch hits of `SL-SM1 R` elsewhere in the genome lack any paired forward primer site.
