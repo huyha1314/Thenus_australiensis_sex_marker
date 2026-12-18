@@ -153,7 +153,7 @@ p <- ggplot() +
   # Formatting & Labels
   scale_y_continuous(breaks = c(0.3, 1.3, 2.3), 
                      labels = c("Alignment Overlap", 
-                                "Neo-Y CENP-E\n(NonamEVm002966t3)", 
+                                "Putative Y-Linked CENP-E\n(NonamEVm002966t3)", 
                                 "Ancestral CENP-E\n(NonamEVm000093t1)")) +
   scale_x_continuous(expand = expansion(mult = c(0.01, 0.05))) +
   theme_minimal(base_size = 14) +
