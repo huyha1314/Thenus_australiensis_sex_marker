@@ -147,7 +147,7 @@ def build_figure_3():
         axA.add_patch(diam)
         axA.text(cx, 0.46, lbl, ha="center", va="top", fontsize=8.4, fontweight="bold", color="#5B2C6F")
     axA.axvspan(58813, 61548, color="#EBDEF0", alpha=0.65, zorder=0)
-    axA.text(1000, 1.44, "Putative Y-Linked Scaffold Scc_2453 — Truncated Testis Paralog (NonamEVm002966t3, 14 exons / 13 coding)",
+    axA.text(1000, 1.44, "Male-Specific Locus on Scc_2453 — Truncated Testis Paralog (NonamEVm002966t3, 14 exons / 13 coding)",
              fontsize=9.2, fontweight="bold", color="#007A5A", ha="left", va="bottom")
 
     axA.axhline(0.18, color="#CCCCCC", ls="--", lw=0.8)
@@ -161,11 +161,11 @@ def build_figure_3():
     axA.set_ylim(-0.68, 1.72)
     axA.set_yticks([])
     axA.set_xlabel("Genomic Position (bp; Scc_2453 top, Scc_1163 aligned at 0 bp for exon-span scale)", fontsize=9.5, fontweight="bold")
-    axA.set_title("A. Putative Y-Linked Scaffold Scc_2453 Architecture vs. Autosomal Ancestral CENP-E (Scc_1163)",
+    axA.set_title("A. Male-Specific Locus on Scc_2453 vs. Autosomal Ancestral CENP-E (Scc_1163)",
                   fontsize=10.8, fontweight="bold", loc="left", pad=8)
     axA.spines["top"].set_visible(False); axA.spines["right"].set_visible(False); axA.spines["left"].set_visible(False)
     legA = [
-        patches.Patch(facecolor="#009E73", label="Putative Y Paralog Exon"),
+        patches.Patch(facecolor="#009E73", label="Male-Linked Paralog Exon"),
         patches.Patch(facecolor="#2B547E", label="Autosomal Reference Exon (Scc_1163)"),
         patches.Patch(facecolor="#8E44AD", label="Male-Specific TE Insertion"),
     ]
@@ -261,7 +261,7 @@ def build_figure_4():
 
     genes = [
         ("NonamEVm000093t1", "A. Ancestral Autosomal CENP-E (Scc_1163)\n38 Multi-Tissue RNA-seq Libraries"),
-        ("NonamEVm002966t3", "B. Truncated Putative Y-Linked Paralog (Scc_2453)\n38 Multi-Tissue RNA-seq Libraries"),
+        ("NonamEVm002966t3", "B. Truncated Male-Linked Paralog (Scc_2453)\n38 Multi-Tissue RNA-seq Libraries"),
     ]
     for col_i, (gid, title) in enumerate(genes):
         ax = fig.add_subplot(gs[0, col_i])
@@ -308,7 +308,7 @@ def build_figure_4():
     axD.set_yticks([0]); axD.set_yticklabels(["NonamEVm002966t3"], fontsize=9.6, fontweight="bold", fontstyle="italic")
     axD.set_xlim(0, 3400); axD.set_ylim(-0.65, 0.65)
     axD.set_xlabel("Predicted Protein Length (aa)", fontsize=9.4, fontweight="bold")
-    axD.set_title("D. Truncated Putative Y Isoform", fontsize=10.2, fontweight="bold", loc="left", pad=6)
+    axD.set_title("D. Truncated Male-Linked Isoform", fontsize=10.2, fontweight="bold", loc="left", pad=6)
     axD.grid(axis="x", color="#E8E8E8", ls=":", lw=0.8)
     for sp in ("top", "right", "left"): axD.spines[sp].set_visible(False)
 
@@ -417,7 +417,7 @@ def build_figure_5():
     axC.bar(xs - wb/2 - 0.03, hets_1163, width=wb, color="#009E73", edgecolor="#005A42", lw=0.7,
             label="Autosomal Scc_1163 (biallelic: MAF 0.32–0.48)", zorder=3)
     axC.bar(xs + wb/2 + 0.03, hets_2453, width=wb, color="#0072B2", edgecolor="#08306B", lw=0.7,
-            label="Putative Y-linked Scc_2453 (0 het SNPs; monoallelic)", zorder=3)
+            label="Male-specific Scc_2453 (0 het SNPs; monoallelic)", zorder=3)
     for idx, v in enumerate(hets_1163):
         axC.text(xs[idx] - wb/2 - 0.03, v + 0.14, str(v), ha="center", va="bottom", fontsize=9.2, fontweight="bold", color="#005A42")
     for idx, v in enumerate(hets_2453):
@@ -442,6 +442,6 @@ def build_figure_5():
 
 
 if __name__ == "__main__":
-    build_figure_1()
     build_figure_3()
     build_figure_4()
+    build_figure_5()
