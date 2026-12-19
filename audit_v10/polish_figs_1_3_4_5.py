@@ -293,8 +293,8 @@ def build_figure_4():
 
     # Panels C & D: Protein length bars with generous left margin so NonamEVm000093t1 is 100% unclipped
     axC = fig.add_subplot(gs[1, 0])
-    axC.barh([0], [3020], height=0.52, color="#2B547E", edgecolor="#111111", lw=0.8)
-    axC.text(1510, 0, "3,020 aa (25 exons)", ha="center", va="center", color="white", fontsize=9.5, fontweight="bold")
+    axC.barh([0], [3025], height=0.52, color="#2B547E", edgecolor="#111111", lw=0.8)
+    axC.text(1512, 0, "3,025 aa (25 exons)", ha="center", va="center", color="white", fontsize=9.5, fontweight="bold")
     axC.set_yticks([0]); axC.set_yticklabels(["NonamEVm000093t1"], fontsize=9.6, fontweight="bold", fontstyle="italic")
     axC.set_xlim(0, 3400); axC.set_ylim(-0.65, 0.65)
     axC.set_xlabel("Predicted Protein Length (aa)", fontsize=9.4, fontweight="bold")
@@ -303,8 +303,8 @@ def build_figure_4():
     for sp in ("top", "right", "left"): axC.spines[sp].set_visible(False)
 
     axD = fig.add_subplot(gs[1, 1])
-    axD.barh([0], [780], height=0.52, color="#009E73", edgecolor="#111111", lw=0.8)
-    axD.text(850, 0, "780 aa (13 coding / 14 total exons)", ha="left", va="center", color="#111111", fontsize=9.4, fontweight="bold")
+    axD.barh([0], [774], height=0.52, color="#009E73", edgecolor="#111111", lw=0.8)
+    axD.text(845, 0, "774 aa (13 coding / 14 total exons)", ha="left", va="center", color="#111111", fontsize=9.4, fontweight="bold")
     axD.set_yticks([0]); axD.set_yticklabels(["NonamEVm002966t3"], fontsize=9.6, fontweight="bold", fontstyle="italic")
     axD.set_xlim(0, 3400); axD.set_ylim(-0.65, 0.65)
     axD.set_xlabel("Predicted Protein Length (aa)", fontsize=9.4, fontweight="bold")
