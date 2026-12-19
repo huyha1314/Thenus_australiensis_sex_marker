@@ -98,70 +98,40 @@ def build_figure_3():
     else:
         ex1163_rel = [(1500 + i * 1450, 1500 + i * 1450 + 400) for i in range(25)]
 
-    # Load gels & enforce matched bright-on-dark polarity
-    gel_raw = Image.open("/mnt/12T/lobster_project/ncbi_decontam/out/release_v10/paper1_figures/Fig3C_SL.png").convert("L")
-    gw, gh = gel_raw.size
-    gel_arr = np.array(gel_raw)
-    # Extract left (SL-SM1) and right (SL-PC) gel panels cleanly from Fig3C_SL.png
-    # Inspect non-white gel boxes
-    left_half = gel_arr[:, :gw // 2]
-    right_half = gel_arr[:, gw // 2:]
+    # Load exact uncropped gel strips from Fig3C_SL.png (preserving 100% of every band + native 1:1 aspect ratio!)
+    gel_arr = np.array(Image.open("/mnt/12T/lobster_project/ncbi_decontam/out/release_v10/paper1_figures/Fig3C_SL.png").convert("L"))
 
-    def crop_gel_box(sub, invert_if_light=True):
-        # Find dark-background or gel-content rectangle
-        # Rows/cols where median intensity < 245 (excluding pure white margins)
-        row_mask = (sub < 245).mean(axis=1) > 0.15
-        col_mask = (sub < 245).mean(axis=0) > 0.15
-        ys = np.where(row_mask)[0]
-        xs = np.where(col_mask)[0]
-        box = sub[ys[0]:ys[-1]+1, xs[0]:xs[-1]+1]
-        # Trim any text header/footer above/below the actual gel image (where >40% pixels are white)
-        gel_rows = (box < 230).mean(axis=1) > 0.45
-        gy = np.where(gel_rows)[0]
-        box = box[gy[0]:gy[-1]+1, :]
-        # Trim left/right text labels outside the gel rectangle
-        gel_cols = (box < 230).mean(axis=0) > 0.45
-        gx = np.where(gel_cols)[0]
-        box = box[:, gx[0]:gx[-1]+1]
-        if invert_if_light and np.median(box) > 127:
-            box = 255 - box
-        return box
+    def prep_gel(strip, invert=False):
+        g = (255 - strip) if invert else strip.copy()
+        # Gentle uniform linear contrast match (no clipping of bands!)
+        p1, p99 = np.percentile(g, [2, 99.7])
+        g = np.clip((g.astype(float) - p1) / max(p99 - p1, 1.0) * 235.0 + 14.0, 0, 255).astype(np.uint8)
+        return g
 
-    # Better yet: load the exact already-matched gels from previous Figure_3.png? No, let's check both sub-gels in Fig3C_SL.png cleanly!
-    # Find the 4 gel strips in Fig3C_SL.png (2 left: M/F; 2 right: M/F)
-    def split_two_gels(half, force_invert=False):
-        # Find horizontal bands that are actual gel images (>50% non-white pixels)
-        nonwhite_r = (half < 235).mean(axis=1) > 0.35
-        runs = []
-        in_r = False
-        for i, v in enumerate(nonwhite_r):
-            if v and not in_r:
-                st = i; in_r = True
-            elif not v and in_r:
-                if i - st > 200: runs.append((st, i))
-                in_r = False
-        if in_r and len(nonwhite_r) - st > 200:
-            runs.append((st, len(nonwhite_r)))
-        out = []
-        for r0, r1 in runs[:2]:
-            strip = half[r0:r1, :]
-            nonwhite_c = (strip < 235).mean(axis=0) > 0.45
-            cx = np.where(nonwhite_c)[0]
-            strip = strip[:, cx[0]:cx[-1]+1]
-            if force_invert or np.median(strip) > 127:
-                strip = 255 - strip
-            # Gentle contrast stretch for crisp ethidium bromide bands on dark background
-            p2, p99 = np.percentile(strip, [5, 99.5])
-            strip = np.clip((strip.astype(float) - p2) / max(p99 - p2, 1) * 235 + 15, 0, 255).astype(np.uint8)
-            out.append(strip)
-        return out
+    # Keep FULL gel width including the entire (-) negative-control lane!
+    # Cleanly remove ONLY the small baked-in right-edge arrow stub (using adjacent local gel background median, strictly outside all sample lanes)
+    sm1_m_raw = gel_arr[30:777, 33:3062].copy()
+    bg_l = int(np.median(sm1_m_raw[200:550, -130:-20]))
+    sm1_m_raw[580:720, -125:] = bg_l
+    sm1_f_raw = gel_arr[832:1583, 33:3062].copy()
 
-    sm1_gels = split_two_gels(left_half)
-    pc_gels = split_two_gels(right_half)
+    pc_m_raw = gel_arr[37:816, 3459:6163].copy()
+    bg_rm = int(np.median(pc_m_raw[150:320, -120:-20]))
+    pc_m_raw[410:530, -120:] = bg_rm
+    pc_f_raw = gel_arr[838:1605, 3459:6163].copy()
+    bg_rf = int(np.median(pc_f_raw[150:320, -120:-20]))
+    pc_f_raw[450:570, -120:] = bg_rf
 
-    fig = plt.figure(figsize=(13.6, 13.8), facecolor="white")
-    gs = gridspec.GridSpec(4, 2, height_ratios=[1.25, 0.90, 0.90, 1.45],
-                           hspace=0.42, wspace=0.26, left=0.07, right=0.95, top=0.95, bottom=0.04)
+    sm1_m = prep_gel(sm1_m_raw, invert=True)
+    sm1_f = prep_gel(sm1_f_raw, invert=True)
+    pc_m = prep_gel(pc_m_raw, invert=False)
+    pc_f = prep_gel(pc_f_raw, invert=False)
+    sm1_gels = [sm1_m, sm1_f]
+    pc_gels = [pc_m, pc_f]
+
+    fig = plt.figure(figsize=(13.6, 13.6), facecolor="white")
+    gs = gridspec.GridSpec(4, 2, height_ratios=[1.25, 0.90, 0.90, 1.38],
+                           hspace=0.42, wspace=0.22, left=0.07, right=0.95, top=0.95, bottom=0.04)
 
     # --- Panel A ---
     axA = fig.add_subplot(gs[0, :])
@@ -238,33 +208,36 @@ def build_figure_3():
     axB2.grid(axis="y", color="#EAEAEA", lw=0.7)
     axB2.spines["top"].set_visible(False); axB2.spines["right"].set_visible(False)
 
-    # --- Panel C: Matched-polarity gels with generous right space for '← 171 bp' and '← 617 bp' ---
+    # --- Panel C: Locked 1:1 native aspect ratio gels (ZERO vertical stretching, ZERO cropped bands!) ---
     def draw_gel_pair(gs_cell, gels, title, band_lbl, band_y_frac, footer):
-        sub_gs = gridspec.GridSpecFromSubplotSpec(2, 1, subplot_spec=gs_cell, hspace=0.06)
-        for idx, (g_img, sex_ch) in enumerate(zip(gels, ["M", "F"])):
+        sub_gs = gridspec.GridSpecFromSubplotSpec(2, 1, subplot_spec=gs_cell, hspace=0.08)
+        for idx, g_img in enumerate(gels):
             axg = fig.add_subplot(sub_gs[idx, 0])
-            axg.imshow(g_img, cmap="gray", vmin=0, vmax=255, aspect="auto", extent=[0, 1.0, 0, 1.0])
-            # Extend x-axis to 1.22 so arrow + '617 bp' sits 100% INSIDE axes with zero clipping!
-            # Note: Fig3C_SL.png already contains crisp baked-in M / F / (-) lane labels — do not overlay duplicates!
-            axg.set_xlim(0, 1.22)
-            axg.set_ylim(0, 1.0)
+            gh, gw = g_img.shape[:2]
+            # Use exact native pixel coordinates with aspect='equal' so aspect ratio is 100% locked!
+            axg.imshow(g_img, cmap="gray", vmin=0, vmax=255, aspect="equal", extent=[0, gw, 0, gh])
+            # Extend right margin cleanly by 22% of width for arrow + '617 bp' label
+            axg.set_xlim(0, gw * 1.24)
+            axg.set_ylim(0, gh)
             axg.axis("off")
-            # Crisp arrow + band size label inside [1.01..1.20]
             if idx == 0 or band_lbl == "617 bp":
-                by = band_y_frac[idx]
-                axg.annotate("", xy=(0.955, by), xytext=(1.03, by),
-                             arrowprops=dict(arrowstyle="->", color="#111111", lw=1.6))
-                axg.text(1.04, by, band_lbl, ha="left", va="center", fontsize=8.8, fontweight="bold", color="#111111")
+                by = gh * band_y_frac[idx]
+                axg.annotate("", xy=(gw * 1.005, by), xytext=(gw * 1.085, by),
+                             arrowprops=dict(arrowstyle="->", color="#111111", lw=1.7))
+                axg.text(gw * 1.095, by, band_lbl, ha="left", va="center",
+                         fontsize=8.8, fontweight="bold", color="#111111")
             if idx == 0:
                 axg.set_title(title, fontsize=10.2, fontweight="bold", loc="left", pad=5)
             else:
-                axg.text(0.50, -0.10, footer, transform=axg.transAxes, ha="center", va="top",
-                         fontsize=8.2, fontweight="bold", color="#222222")
+                axg.text(0.42, -0.10, footer, transform=axg.transAxes, ha="center", va="top",
+                         fontsize=8.1, fontweight="bold", color="#222222")
 
+    # Band y-fractions (0=bottom, 1=top) measured directly on full-height uncropped gel strips:
+    # SL-SM1 male 171 bp band sits at ~15% from bottom; SL-PC male ~41% from bottom; SL-PC female ~33% from bottom
     draw_gel_pair(gs[3, 0], sm1_gels, "C. Blind PCR Verification (n = 24): SL-SM1 (171 bp)",
-                  "171 bp", [0.16, 0.16], "SL-SM1 (12/12 Males top, 0/12 Females bottom; Ladder left, (−) right)")
+                  "171 bp", [0.15, 0.15], "SL-SM1 (12/12 Males top, 0/12 Females bottom; Ladder left, (−) right)")
     draw_gel_pair(gs[3, 1], pc_gels, "Autosomal Control: SL-PC (617 bp, Matched Polarity)",
-                  "617 bp", [0.36, 0.34], "SL-PC (12/12 Males top, 12/12 Females bottom; Ladder left, (−) right)")
+                  "617 bp", [0.40, 0.34], "SL-PC (12/12 Males top, 12/12 Females bottom; Ladder left, (−) right)")
 
     fig.savefig(f"{FIG_DIR}/Figure_3.png", dpi=350, bbox_inches="tight", pad_inches=0.22, facecolor="white")
     fig.savefig(f"{FIG_DIR}/Figure_3.pdf", bbox_inches="tight", pad_inches=0.22, facecolor="white")
